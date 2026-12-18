@@ -1,64 +1,64 @@
-# Sistema editor/subscriptor con Java RMI
+# Publish/Subscribe System with Java RMI
 
-Proyecto en pareja realizado para la asignatura **Sistemas Distribuidos** del **Grado en Ingeniería Informática (UPM)**.
+Pair project for the **Distributed Systems** course of the **Bachelor's Degree in Computer Engineering (Universidad Politécnica de Madrid)**.
 
-## Descripción
+## Overview
 
-Este proyecto consiste en la implementación, en **Java RMI**, de un sistema **editor/subscriptor** (*publish/subscribe*) con un proceso central que actúa como **broker**. Los clientes pueden publicar eventos sobre un tema y subscribirse a los temas que les interesan para recibir los eventos correspondientes.
+This project implements a **publish/subscribe** system in **Java RMI**, built around a central process that acts as a **broker**. Clients can publish events on a topic and subscribe to the topics they are interested in to receive the matching events.
 
-Cada evento está formado por un tema y una colección de pares clave-valor. El sistema sigue un esquema ***pull***: el broker almacena los eventos y son los subscriptores quienes los van recogiendo.
+Each event consists of a topic and a collection of key-value pairs. The system follows a ***pull*** model: the broker stores the events and subscribers fetch them.
 
-El objetivo de la práctica es trabajar con la invocación de métodos remotos, el diseño de servicios distribuidos y la gestión de la concurrencia en un servidor al que acceden varios clientes a la vez.
+The goal of the project is to work with remote method invocation, the design of distributed services and concurrency management in a server accessed by many clients at once.
 
-## Funcionalidades implementadas
+## Features
 
-- **Creación y borrado dinámico de temas**. Todos los subscriptores reciben una notificación cuando se crea o se elimina un tema.
-- **Temas jerárquicos**, organizados como rutas de ficheros (por ejemplo, `deportes/futbol/liga`).
-- **Subscripción con patrones glob**, que permite subscribirse a varios temas con una sola operación (por ejemplo, `deportes/*`).
-- Publicación de eventos y recogida de los eventos pendientes por parte de cada subscriptor.
-- Baja de subscripciones y salida ordenada de los subscriptores.
-- **Modo cola de mensajes**, en el que cada evento lo consume un único cliente, como alternativa al modelo editor/subscriptor clásico.
+- **Dynamic topic creation and deletion**. Every subscriber is notified when a topic is created or removed.
+- **Hierarchical topics**, organised like file paths (for example, `sports/football/league`).
+- **Glob pattern subscriptions**, to subscribe to several topics in a single operation (for example, `sports/*`).
+- Event publishing and retrieval of pending events by each subscriber.
+- Unsubscribing and clean subscriber exit.
+- **Message queue mode**, where each event is consumed by a single client, as an alternative to the classic publish/subscribe model.
 
-## Aspectos técnicos
+## Technical details
 
-El broker publica un servicio remoto (`PubSub`) en el registro RMI. Para dar de alta a un subscriptor se usa el patrón **factoría remota**: el broker crea un objeto remoto `Subscriber` para cada cliente, que guarda sus subscripciones y sus eventos pendientes.
+The broker exposes a remote service (`PubSub`) through the RMI registry. Subscribers are created with the **remote factory** pattern: the broker creates a remote `Subscriber` object for each client, which keeps track of its subscriptions and pending events.
 
-Las notificaciones de creación y borrado de temas se envían mediante **callbacks**, es decir, invocando desde el broker métodos remotos del propio cliente.
+Topic creation and deletion notifications are delivered through **callbacks**, that is, the broker invokes remote methods on the client itself.
 
-Como varios clientes acceden al broker a la vez, las operaciones sobre su estado se protegen con **sincronización** (`synchronized`). Las subscripciones con patrón se resuelven con `PathMatcher` de Java.
+Since many clients access the broker at the same time, operations on its state are protected with **synchronisation** (`synchronized`). Pattern subscriptions are resolved with Java's `PathMatcher`.
 
-## Tecnologías utilizadas
+## Technologies
 
-- Lenguaje **Java**
-- **Java RMI** (objetos remotos, registro, callbacks)
-- Concurrencia en Java
+- **Java**
+- **Java RMI** (remote objects, registry, callbacks)
+- Java concurrency
 
-## Compilación y ejecución
+## Build and run
 
 ```bash
-./compile_all.sh                  # compila common, broker y cliente
+./compile_all.sh                  # build common, broker and client
 
 cd broker_node
-./start_rmiregistry.sh 1099 &     # arranca el registro RMI
-./execute_broker.sh 1099          # arranca el broker
+./start_rmiregistry.sh 1099 &     # start the RMI registry
+./execute_broker.sh 1099          # start the broker
 
-# en otra terminal
+# in another terminal
 cd client_node
-./execute.sh Test localhost 1099  # lanza el programa de prueba
+./execute.sh Test localhost 1099  # run the test program
 ```
 
-## Estructura del repositorio
+## Repository structure
 
 ```text
 .
 ├── README.md
 ├── compile_all.sh
-├── common          # interfaces remotas compartidas: PubSub, Subscriber, Event
+├── common          # shared remote interfaces: PubSub, Subscriber, Event
 ├── broker_node     # broker: PubSubImpl, SubscriberImpl, Topic
-└── client_node     # acceso al servicio y programas de prueba
+└── client_node     # service access and test programs
 ```
 
-## Autores
+## Authors
 
 - Claudia Lastra Díaz
 - Pablo García Arroyo
